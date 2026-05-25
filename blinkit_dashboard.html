@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blinkit Sales Analytics Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f5f0;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: rgba(0,0,0,0.10);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1a18;
+      --text2: #5f5e5a;
+      --text3: #888780;
+      --accent: #3266ad;
+      --accent2: #6a9fdf;
+      --accent3: #9bbfea;
+      --gray: #73726c;
+      --green: #1d9e75;
+      --amber: #ef9f27;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: #ffe234;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text h1 { font-size: 18px; font-weight: 600; color: var(--text); }
+    .logo-text p  { font-size: 12px; color: var(--text3); }
+
+    .header-right { font-size: 12px; color: var(--text3); }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+    .filter-row {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 20px;
+    }
+    .filter-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+    select {
+      font-size: 12px; padding: 6px 10px;
+      border-radius: var(--radius); border: 0.5px solid var(--border2);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%23888' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 8px center;
+      padding-right: 24px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border);
+      padding: 16px 18px;
+    }
+    .kpi-icon { font-size: 20px; margin-bottom: 8px; }
+    .kpi-label { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+    .kpi-value { font-size: 24px; font-weight: 600; color: var(--text); }
+    .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .charts-row { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 18px;
+    }
+
+    .chart-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 10px; font-size: 11px; color: var(--text2);
+    }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    .outlet-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .outlet-table th {
+      color: var(--text3); font-weight: 600; padding: 6px 8px;
+      text-align: left; border-bottom: 0.5px solid var(--border);
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .outlet-table td {
+      padding: 8px 8px; border-bottom: 0.5px solid var(--border);
+      color: var(--text);
+    }
+    .outlet-table tr:last-child td { border-bottom: none; }
+
+    .bar-track { background: var(--surface2); border-radius: 4px; height: 7px; margin-top: 3px; }
+    .bar-fill  { border-radius: 4px; height: 7px; }
+
+    .size-row { margin-bottom: 10px; }
+    .size-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--text2); margin-bottom: 3px;
+    }
+
+    .section-divider {
+      font-size: 11px; font-weight: 600; color: var(--text3);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      margin: 4px 0 10px;
+      padding-top: 12px;
+      border-top: 0.5px solid var(--border);
+    }
+
+    footer {
+      text-align: center; font-size: 11px; color: var(--text3);
+      padding: 20px; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛒</div>
+    <div class="logo-text">
+      <h1>Blinkit Sales Dashboard</h1>
+      <p>Data Analytics Project — Portfolio</p>
+    </div>
+  </div>
+  <div class="header-right">Last updated: 2024</div>
+</header>
+
+<main>
+
+  <div class="filter-row">
+    <span class="filter-label"><i class="ti ti-filter"></i> Filter by:</span>
+    <select id="outletType">
+      <option value="all">All Outlet Types</option>
+      <option value="Supermarket Type1">Supermarket Type1</option>
+      <option value="Supermarket Type2">Supermarket Type2</option>
+      <option value="Supermarket Type3">Supermarket Type3</option>
+      <option value="Grocery Store">Grocery Store</option>
+    </select>
+    <select id="outletSize">
+      <option value="all">All Outlet Sizes</option>
+      <option value="Small">Small</option>
+      <option value="Medium">Medium</option>
+      <option value="High">High</option>
+    </select>
+    <select id="locationTier">
+      <option value="all">All Location Tiers</option>
+      <option value="Tier 1">Tier 1</option>
+      <option value="Tier 2">Tier 2</option>
+      <option value="Tier 3">Tier 3</option>
+    </select>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Total Sales</div>
+      <div class="kpi-value" id="kpi-sales">$1.20M</div>
+      <div class="kpi-sub">All outlets combined</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-label">Avg Sales / Item</div>
+      <div class="kpi-value" id="kpi-avg">$141</div>
+      <div class="kpi-sub">Per SKU</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon">⭐</div>
+      <div class="kpi-label">Avg Rating</div>
+      <div class="kpi-value" id="kpi-rating">3.9</div>
+      <div class="kpi-sub">Out of 5.0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon">🏪</div>
+      <div class="kpi-label">Total Items</div>
+      <div class="kpi-value" id="kpi-items">8,523</div>
+      <div class="kpi-sub">Unique SKUs</div>
+    </div>
+  </div>
+
+  <!-- Row 1 -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Sales by Fat Content</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#3266ad"></span>Low Fat</span>
+        <span><span class="legend-dot" style="background:#73726c"></span>Regular</span>
+      </div>
+      <div style="position:relative;width:100%;height:200px;">
+        <canvas id="fatChart" role="img" aria-label="Donut chart: Low Fat $420K, Regular $780K">Low Fat: $420K, Regular: $780K</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Sales by Outlet Establishment Year</div>
+      <div style="position:relative;width:100%;height:200px;">
+        <canvas id="yearChart" role="img" aria-label="Line chart of sales by outlet establishment year">Sales trend from 1985 to 2022.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Sales by Item Type</div>
+      <div style="position:relative;width:100%;height:380px;">
+        <canvas id="itemChart" role="img" aria-label="Horizontal bar chart of sales by item type">16 item categories from Fruits & Veg to Others.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Outlet Performance</div>
+      <table class="outlet-table" id="outletTable">
+        <thead>
+          <tr>
+            <th>Outlet Type</th>
+            <th>Sales</th>
+            <th>Items</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="section-divider">Sales by Outlet Size</div>
+      <div id="sizeBar"></div>
+    </div>
+  </div>
+
+  <!-- Row 3 -->
+  <div class="chart-card" style="margin-bottom:14px;">
+    <div class="chart-title">Sales by Outlet Location Tier</div>
+    <div class="legend">
+      <span><span class="legend-dot" style="background:#3266ad"></span>Supermarket T1</span>
+      <span><span class="legend-dot" style="background:#6a9fdf"></span>Supermarket T2</span>
+      <span><span class="legend-dot" style="background:#9bbfea"></span>Supermarket T3</span>
+      <span><span class="legend-dot" style="background:#73726c"></span>Grocery Store</span>
+    </div>
+    <div style="position:relative;width:100%;height:220px;">
+      <canvas id="tierChart" role="img" aria-label="Grouped bar chart: sales across Tier 1, 2, 3 locations by outlet type">Tier 1 has highest Supermarket Type1 sales.</canvas>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Blinkit Sales Analytics Dashboard &nbsp;|&nbsp; Data Analyst Portfolio Project &nbsp;|&nbsp; Built with Chart.js
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const RAW = {
+  outlets: [
+    {type:"Supermarket Type1", size:"Medium", tier:"Tier 1", sales:787549, items:3321, rating:3.92},
+    {type:"Supermarket Type2", size:"Small",  tier:"Tier 2", sales:131478, items:928,  rating:3.93},
+    {type:"Supermarket Type3", size:"Medium", tier:"Tier 3", sales:130714, items:935,  rating:3.91},
+    {type:"Grocery Store",     size:"Small",  tier:"Tier 1", sales:151939, items:1083, rating:3.91},
+  ],
+  itemTypes: [
+    {name:"Fruits & Veg",    sales:178566},
+    {name:"Snack Foods",     sales:175434},
+    {name:"Household",       sales:135976},
+    {name:"Frozen Foods",    sales:118549},
+    {name:"Dairy",           sales:101285},
+    {name:"Baking Goods",    sales:100026},
+    {name:"Canned",          sales:90726 },
+    {name:"Health & Hygiene",sales:89052 },
+    {name:"Meat",            sales:59668 },
+    {name:"Breakfast",       sales:44543 },
+    {name:"Seafood",         sales:9075  },
+    {name:"Soft Drinks",     sales:8963  },
+    {name:"Hard Drinks",     sales:8638  },
+    {name:"Starchy Foods",   sales:8490  },
+    {name:"Breads",          sales:8197  },
+    {name:"Others",          sales:7516  },
+  ],
+  years: [
+    {year:1985,sales:78230},{year:1987,sales:60210},{year:1988,sales:12000},
+    {year:1994,sales:204512},{year:1998,sales:61960},{year:1999,sales:56396},
+    {year:2002,sales:98340},{year:2004,sales:126870},{year:2007,sales:68412},
+    {year:2009,sales:198234},{year:2011,sales:129548},{year:2012,sales:107820},
+    {year:2014,sales:130320},{year:2015,sales:132480},{year:2017,sales:130710},
+    {year:2018,sales:128450},{year:2022,sales:127640},
+  ],
+  tiers: {
+    "Tier 1":{s1:336950,s2:46810,s3:55100,gs:80530},
+    "Tier 2":{s1:239940,s2:47210,s3:38040,gs:36480},
+    "Tier 3":{s1:210660,s2:37460,s3:37570,gs:34930},
+  },
+  fat:{lowFat:420000,regular:780000}
+};
+
+let fatC, yearC, itemC, tierC;
+function fmt(v){ return '$'+Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(v); }
+function fmtK(v){ return '$'+Math.round(v/1000)+'K'; }
+
+function filterData(){
+  const ot = document.getElementById('outletType').value;
+  const os = document.getElementById('outletSize').value;
+  const lt = document.getElementById('locationTier').value;
+  let outlets = RAW.outlets;
+  if(ot!=='all') outlets = outlets.filter(o=>o.type===ot);
+  if(os!=='all') outlets = outlets.filter(o=>o.size===os);
+  if(lt!=='all') outlets = outlets.filter(o=>o.tier===lt);
+  return outlets;
+}
+
+function update(){
+  const outlets = filterData();
+  const totalSales = outlets.reduce((a,o)=>a+o.sales,0);
+  const totalItems = outlets.reduce((a,o)=>a+o.items,0);
+  const avgRating  = outlets.length ? (outlets.reduce((a,o)=>a+o.rating,0)/outlets.length).toFixed(1) : '—';
+  const avgSales   = totalItems ? Math.round(totalSales/totalItems) : 0;
+
+  document.getElementById('kpi-sales').textContent  = fmt(totalSales);
+  document.getElementById('kpi-avg').textContent    = '$'+avgSales;
+  document.getElementById('kpi-rating').textContent = avgRating;
+  document.getElementById('kpi-items').textContent  = totalItems.toLocaleString();
+
+  const tbody = document.querySelector('#outletTable tbody');
+  tbody.innerHTML = '';
+  outlets.forEach(o=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${o.type}</td><td>${fmtK(o.sales)}</td><td>${o.items.toLocaleString()}</td><td>${o.rating} ⭐</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const sizeContainer = document.getElementById('sizeBar');
+  const sizeTotals = {};
+  outlets.forEach(o=>{ sizeTotals[o.size]=(sizeTotals[o.size]||0)+o.sales; });
+  const maxSize = Math.max(...Object.values(sizeTotals),1);
+  const colors = {Small:'#6a9fdf',Medium:'#3266ad',High:'#1d9e75'};
+  sizeContainer.innerHTML = Object.entries(sizeTotals).map(([k,v])=>`
+    <div class="size-row">
+      <div class="size-label"><span>${k}</span><span>${fmtK(v)}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxSize*100)}%;background:${colors[k]||'#3266ad'};"></div></div>
+    </div>`).join('');
+}
+
+function buildFatChart(){
+  if(fatC) fatC.destroy();
+  fatC = new Chart(document.getElementById('fatChart'),{
+    type:'doughnut',
+    data:{labels:['Low Fat','Regular'],datasets:[{data:[RAW.fat.lowFat,RAW.fat.regular],backgroundColor:['#3266ad','#73726c'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtK(c.raw)+' ('+Math.round(c.raw/(RAW.fat.lowFat+RAW.fat.regular)*100)+'%)'}}}}
+  });
+}
+
+function buildYearChart(){
+  if(yearC) yearC.destroy();
+  yearC = new Chart(document.getElementById('yearChart'),{
+    type:'line',
+    data:{labels:RAW.years.map(y=>y.year),datasets:[{label:'Sales',data:RAW.years.map(y=>y.sales),borderColor:'#3266ad',backgroundColor:'rgba(50,102,173,0.08)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#3266ad',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},color:'#888'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#888',callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+}
+
+function buildItemChart(){
+  if(itemC) itemC.destroy();
+  const sorted = [...RAW.itemTypes].sort((a,b)=>b.sales-a.sales);
+  itemC = new Chart(document.getElementById('itemChart'),{
+    type:'bar',
+    data:{labels:sorted.map(i=>i.name),datasets:[{label:'Sales',data:sorted.map(i=>i.sales),backgroundColor:'#3266ad',borderRadius:3,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},color:'#888',callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.05)'}},y:{ticks:{font:{size:10},color:'#555'},grid:{display:false}}}}
+  });
+}
+
+function buildTierChart(){
+  if(tierC) tierC.destroy();
+  tierC = new Chart(document.getElementById('tierChart'),{
+    type:'bar',
+    data:{
+      labels:['Tier 1','Tier 2','Tier 3'],
+      datasets:[
+        {label:'Supermarket T1',data:[RAW.tiers['Tier 1'].s1,RAW.tiers['Tier 2'].s1,RAW.tiers['Tier 3'].s1],backgroundColor:'#3266ad',borderRadius:2},
+        {label:'Supermarket T2',data:[RAW.tiers['Tier 1'].s2,RAW.tiers['Tier 2'].s2,RAW.tiers['Tier 3'].s2],backgroundColor:'#6a9fdf',borderRadius:2},
+        {label:'Supermarket T3',data:[RAW.tiers['Tier 1'].s3,RAW.tiers['Tier 2'].s3,RAW.tiers['Tier 3'].s3],backgroundColor:'#9bbfea',borderRadius:2},
+        {label:'Grocery Store', data:[RAW.tiers['Tier 1'].gs,RAW.tiers['Tier 2'].gs,RAW.tiers['Tier 3'].gs],backgroundColor:'#73726c',borderRadius:2},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},color:'#888'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#888',callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+}
+
+['outletType','outletSize','locationTier'].forEach(id=>document.getElementById(id).addEventListener('change',update));
+
+buildFatChart();
+buildYearChart();
+buildItemChart();
+buildTierChart();
+update();
+</script>
+</body>
+</html>
